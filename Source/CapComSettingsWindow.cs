@@ -30,6 +30,7 @@ using System.Linq;
 using CapCom.Framework;
 using CapCom.Toolbar;
 using UnityEngine;
+using KSP.Localization;
 
 namespace CapCom
 {
@@ -56,8 +57,8 @@ namespace CapCom
 			else
 				WindowRect = new Rect(50, 50, 280, 240);
 
-			WindowCaption = "CapCom Settings";
-			WindowOptions = new GUILayoutOption[2] { GUILayout.Width(280), GUILayout.Height(240) };
+			WindowCaption = Localizer.Format("#CapCom_SettingsWindowCaption");
+            WindowOptions = new GUILayoutOption[2] { GUILayout.Width(280), GUILayout.Height(240) };
 			WindowStyle = CapComSkins.newWindowStyle;
 			Visible = false;
 			DragEnabled = true;
@@ -188,19 +189,21 @@ namespace CapCom
 
 		protected override void DrawWindow(int id)
 		{
-			CapCom.Settings.hideBriefing = GUILayout.Toggle(CapCom.Settings.hideBriefing, "Hide Mission Briefing Text", GUILayout.Width(170));
-			CapCom.Settings.hideNotes = GUILayout.Toggle(CapCom.Settings.hideNotes, "Hide Mission Notes", GUILayout.Width(140));
-			CapCom.Settings.showDeclineWarning = GUILayout.Toggle(CapCom.Settings.showDeclineWarning, "Warn on Decline", GUILayout.Width(125));
-			CapCom.Settings.showCancelWarning = GUILayout.Toggle(CapCom.Settings.showCancelWarning, "Warn on Cancel", GUILayout.Width(125));
-			tooltips = GUILayout.Toggle(tooltips, "Toolips", GUILayout.Width(70));
-			//style = GUILayout.Toggle(style, "Use KSP Style", GUILayout.Width(120));
-			if (ToolbarManager.ToolbarAvailable)
-				stockToolbar = GUILayout.Toggle(stockToolbar, "Use Stock App Launcher", GUILayout.Width(160));
+			CapCom.Settings.hideBriefing = GUILayout.Toggle(CapCom.Settings.hideBriefing, Localizer.Format("#CapCom_HideBriefing"), GUILayout.Width(200));
+			CapCom.Settings.hideNotes = GUILayout.Toggle(CapCom.Settings.hideNotes, Localizer.Format("#CapCom_HideNotes"), GUILayout.Width(200));
+			CapCom.Settings.showDeclineWarning = GUILayout.Toggle(CapCom.Settings.showDeclineWarning, Localizer.Format("#CapCom_ShowDeclineWarning"), GUILayout.Width(200));
+			CapCom.Settings.showCancelWarning = GUILayout.Toggle(CapCom.Settings.showCancelWarning, Localizer.Format("#CapCom_ShowCancelWarning"), GUILayout.Width(200));
+			tooltips = GUILayout.Toggle(tooltips, Localizer.Format("#CapCom_Tooltips"), GUILayout.Width(200));
+            //style = GUILayout.Toggle(style, "Use KSP Style", GUILayout.Width(120));
+            GUIStyle whiteLabel = new GUIStyle(GUI.skin.label);
+            whiteLabel.normal.textColor = Color.white;
+            if (ToolbarManager.ToolbarAvailable)
+				stockToolbar = GUILayout.Toggle(stockToolbar, Localizer.Format("#CapCom_UseStockToolbar"), GUILayout.Width(200));
 
 			GUILayout.BeginHorizontal();
-			GUILayout.Label("Window Scale: " + CapCom.Settings.windowScale.ToString("P0"), GUILayout.Width(150));
+			GUILayout.Label(Localizer.Format("#CapCom_WindowScale") + " " + CapCom.Settings.windowScale.ToString("P0"), whiteLabel, GUILayout.Width(150));
 
-			if (GUILayout.Button("Size -", CapComSkins.keycodeButton, GUILayout.Width(50)))
+			if (GUILayout.Button(Localizer.Format("#CapCom_SizeMinus"), CapComSkins.keycodeButton, GUILayout.Width(90)))
 			{
 				if (CapCom.Settings.windowScale > 0.7f)
 					CapCom.Settings.windowScale -= 0.1f;
@@ -209,7 +212,7 @@ namespace CapCom
 				CapCom.Instance.Window.Scale = CapCom.Settings.windowScale;
 			}
 
-			if (GUILayout.Button("Size +", CapComSkins.keycodeButton, GUILayout.Width(50)))
+			if (GUILayout.Button(Localizer.Format("#CapCom_SizePlus"), CapComSkins.keycodeButton, GUILayout.Width(90)))
 			{
 				if (CapCom.Settings.windowScale < 2)
 					CapCom.Settings.windowScale += 0.1f;
@@ -219,15 +222,15 @@ namespace CapCom
 			}
 			GUILayout.EndHorizontal();
 
-			CapCom.Settings.useShortcuts = GUILayout.Toggle(CapCom.Settings.useShortcuts, "Use Keyboard Shortcuts", GUILayout.Width(160));
+			CapCom.Settings.useShortcuts = GUILayout.Toggle(CapCom.Settings.useShortcuts, Localizer.Format("#CapCom_UseShortcuts"), GUILayout.Width(230));
 
 			if (CapCom.Settings.useShortcuts)
 			{
-				CapCom.Settings.acceptDeclineKeys = GUILayout.Toggle(CapCom.Settings.acceptDeclineKeys, "Use Accept/Decline Keys", GUILayout.Width(170));
+				CapCom.Settings.acceptDeclineKeys = GUILayout.Toggle(CapCom.Settings.acceptDeclineKeys, Localizer.Format("#CapCom_UseAcceptDeclineKeys"), GUILayout.Width(250));
 
 				GUILayout.BeginHorizontal();
-				GUILayout.Label("Scroll Up:", GUILayout.Width(100));
-				GUILayout.Label(up.ToString(), GUILayout.Width(100));
+				GUILayout.Label(Localizer.Format("#CapCom_ScrollUp"), whiteLabel, GUILayout.Width(150));
+				GUILayout.Label(up.ToString(), whiteLabel, GUILayout.Width(100));
 				if (!dropdown)
 				{
 					if (GUILayout.Button(up.ToString(), CapComSkins.keycodeButton, GUILayout.Width(100)))
@@ -241,8 +244,8 @@ namespace CapCom
 				GUILayout.EndHorizontal();
 
 				GUILayout.BeginHorizontal();
-				GUILayout.Label("Scroll Down:", GUILayout.Width(100));
-				GUILayout.Label(down.ToString(), GUILayout.Width(100));
+				GUILayout.Label(Localizer.Format("#CapCom_ScrollDown"), whiteLabel, GUILayout.Width(150));
+				GUILayout.Label(down.ToString(), whiteLabel, GUILayout.Width(100));
 				if (!dropdown)
 				{
 					if (GUILayout.Button(down.ToString(), CapComSkins.keycodeButton, GUILayout.Width(100)))
@@ -256,8 +259,8 @@ namespace CapCom
 				GUILayout.EndHorizontal();
 
 				GUILayout.BeginHorizontal();
-				GUILayout.Label("Scroll Left:", GUILayout.Width(100));
-				GUILayout.Label(left.ToString(), GUILayout.Width(100));
+				GUILayout.Label(Localizer.Format("#CapCom_ScrollLeft"), whiteLabel, GUILayout.Width(150));
+				GUILayout.Label(left.ToString(), whiteLabel, GUILayout.Width(100));
 				if (!dropdown)
 				{
 					if (GUILayout.Button(left.ToString(), CapComSkins.keycodeButton, GUILayout.Width(100)))
@@ -271,8 +274,8 @@ namespace CapCom
 				GUILayout.EndHorizontal();
 
 				GUILayout.BeginHorizontal();
-				GUILayout.Label("Scroll Right:", GUILayout.Width(100));
-				GUILayout.Label(right.ToString(), GUILayout.Width(100));
+				GUILayout.Label(Localizer.Format("#CapCom_ScrollRight"), whiteLabel, GUILayout.Width(150));
+				GUILayout.Label(right.ToString(), whiteLabel, GUILayout.Width(100));
 				if (!dropdown)
 				{
 					if (GUILayout.Button(right.ToString(), CapComSkins.keycodeButton, GUILayout.Width(100)))
@@ -288,8 +291,8 @@ namespace CapCom
 				if (CapCom.Settings.acceptDeclineKeys)
 				{
 					GUILayout.BeginHorizontal();
-					GUILayout.Label("Accept:", GUILayout.Width(100));
-					GUILayout.Label(accept.ToString(), GUILayout.Width(100));
+					GUILayout.Label(Localizer.Format("#CapCom_Accept"), whiteLabel, GUILayout.Width(150));
+					GUILayout.Label(accept.ToString(), whiteLabel, GUILayout.Width(100));
 					if (!dropdown)
 					{
 						if (GUILayout.Button(accept.ToString(), CapComSkins.keycodeButton, GUILayout.Width(100)))
@@ -303,8 +306,8 @@ namespace CapCom
 					GUILayout.EndHorizontal();
 
 					GUILayout.BeginHorizontal();
-					GUILayout.Label("Cancel/Decline:", GUILayout.Width(100));
-					GUILayout.Label(decline.ToString(), GUILayout.Width(100));
+					GUILayout.Label(Localizer.Format("#CapCom_CancelDecline"), whiteLabel, GUILayout.Width(150));
+					GUILayout.Label(decline.ToString(), whiteLabel, GUILayout.Width(100));
 					if (!dropdown)
 					{
 						if (GUILayout.Button(decline.ToString(), CapComSkins.keycodeButton, GUILayout.Width(100)))
@@ -319,8 +322,8 @@ namespace CapCom
 				}
 
 				GUILayout.BeginHorizontal();
-				GUILayout.Label("Multi Select:", GUILayout.Width(100));
-				GUILayout.Label(multiSelect.ToString(), GUILayout.Width(100));
+				GUILayout.Label(Localizer.Format("#CapCom_MultiSelect"), whiteLabel, GUILayout.Width(150));
+				GUILayout.Label(multiSelect.ToString(), whiteLabel, GUILayout.Width(100));
 				if (!dropdown)
 				{
 					if (GUILayout.Button(multiSelect.ToString(), CapComSkins.keycodeButton, GUILayout.Width(100)))
@@ -336,7 +339,7 @@ namespace CapCom
 
 			GUILayout.BeginHorizontal();
 			GUILayout.FlexibleSpace();
-			if (GUILayout.Button("Save", CapComSkins.warningButton, GUILayout.Width(60)))
+			if (GUILayout.Button(Localizer.Format("#CapCom_Save"), CapComSkins.warningButton, GUILayout.Width(100)))
 			{
 				hideBriefing = CapCom.Settings.hideBriefing;
 				hideNotes = CapCom.Settings.hideNotes;
@@ -360,7 +363,7 @@ namespace CapCom
                 Visible = false;
 			}
 			GUILayout.FlexibleSpace();
-			if (GUILayout.Button("Cancel", CapComSkins.warningButton, GUILayout.Width(60)))
+			if (GUILayout.Button(Localizer.Format("#CapCom_Cancel"), CapComSkins.warningButton, GUILayout.Width(100)))
 			{
 				CapCom.Settings.hideBriefing = hideBriefing;
 				CapCom.Settings.hideNotes = hideNotes;
@@ -451,13 +454,15 @@ namespace CapCom
 		{
 			if (dropdown)
 			{
-				ddRect = new Rect(20, 150, 260, 100);
+				ddRect = new Rect(20, 150, 300, 150);
 				GUI.Box(ddRect, "", CapComSkins.dropDown);
-				Rect r = new Rect(ddRect.x + 10, ddRect.y + 5, 240, 25);
-				GUI.Label(r, "Press any key to reassign:", CapComSkins.reassignText);
-				r.y += 30;
+
+				Rect r = new Rect(ddRect.x + 10, ddRect.y + 10, 280, 50);
+				GUI.Label(r, Localizer.Format("#CapCom_PressAnyKey"), CapComSkins.reassignText);
+
+				r.y += 40;
 				GUI.Label(r, reassigning(), CapComSkins.reassignCurrentText);
-				r.y += 30;
+
                 float btnWidth = 100f;
                 float btnHeight = 25f;
                 float spacing = 40f;
@@ -467,12 +472,14 @@ namespace CapCom
                 float btnY = r.y + 40;
 
                 Rect btnRect = new Rect(startX, btnY, btnWidth, btnHeight);
+                if (GUI.Button(btnRect, Localizer.Format("#CapCom_Apply"), CapComSkins.warningButton))
 				{
 					dropdown = false;
 					return;
 				}
-				r.x += 120;
-				if (GUI.Button(r, "Cancel", CapComSkins.warningButton))
+
+                btnRect.x += btnWidth + spacing;
+                if (GUI.Button(btnRect, Localizer.Format("#CapCom_Cancel"), CapComSkins.warningButton))
 				{
 					dropdown = false;
 					resetKey();
