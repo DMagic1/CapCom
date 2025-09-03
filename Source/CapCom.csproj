@@ -102,4 +102,12 @@
   <Target Name="AfterBuild">
   </Target>
   -->
+  <Target Name="AfterBuild">
+    <Copy SourceFiles="$(TargetDir)$(ProjectName).dll" DestinationFolder="$(KSPPath)\GameData\DMagicUtilities\$(ProjectName)\" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(TargetDir)$(ProjectName).pdb" DestinationFolder="$(KSPPath)\GameData\DMagicUtilities\$(ProjectName)\" SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <GameDataFiles Include="$(MSBuildProjectDirectory)\..\GameData\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(GameDataFiles)" DestinationFiles="@(GameDataFiles->'$(KSPPath)\GameData\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
 </Project>
