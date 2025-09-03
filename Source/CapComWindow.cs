@@ -1070,6 +1070,7 @@ namespace CapCom
 					r.x += 100;
 					r.width = 60;
 					r.height = 16;
+					if (currentList != 3) // Only show prestige icon for contracts not records
 					GUI.DrawTexture(r, contractPrestigeIcon(currentContract.Root.Prestige, false));
 					GUILayout.Space(-8);
 					GUILayout.Label(title, CapComSkins.titleText, GUILayout.Width(260));
@@ -1077,10 +1078,13 @@ namespace CapCom
 					GUILayout.Label("Agent:", CapComSkins.headerText, GUILayout.Width(80));
 					GUILayout.Space(-8);
 					GUILayout.Label(a.Name, CapComSkins.titleText, GUILayout.Width(260));
+					if (currentList != 3) // Only show rewards for contracts not records
+					{
 					GUILayout.Space(-6);
 					GUILayout.Label("Total Rewards:", CapComSkins.headerText, GUILayout.Width(260));
 					GUILayout.Space(-6);
 					sizedContent(currentContract.TotalReward.ToString("N0"), currentContract.TotalSciReward.ToString("N0"), currentContract.TotalRepReward.ToString("N0"), TransactionReasons.ContractReward);
+					}
 				GUILayout.EndVertical();
 			GUILayout.EndHorizontal();
 		}
