@@ -428,6 +428,15 @@ namespace CapCom.Framework
                 if (ClampToScreen)
                     _TooltipPosition = _TooltipPosition.ClampToScreen(ClampToScreenOffset);
 
+                GUIStyle bgStyle = new GUIStyle(GUI.skin.box);
+                bgStyle.padding = new RectOffset(6, 6, 4, 4);
+
+                GUI.Box(_TooltipPosition, "", bgStyle);
+
+                styleTooltip.normal.textColor = Color.yellow;
+                styleTooltip.fontSize = 12;
+                styleTooltip.padding = new RectOffset(6, 6, 4, 4);
+
                 //Draw the Tooltip
                 GUI.Label(TooltipPosition, contTooltip, styleTooltip);
                 //On top of everything
