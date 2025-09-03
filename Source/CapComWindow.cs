@@ -949,6 +949,7 @@ namespace CapCom
 			r.width = 11;
 			r.height = 40;
 			r.x += 307;
+            if (currentList != 3)
 			GUI.DrawTexture(r, contractPrestigeIcon(prestige));
 		}
 
