@@ -1512,7 +1512,12 @@ namespace CapCom
 					Rect r = new Rect(ddRect.x + 10, ddRect.y + 5, 140, 30);
 					GUI.Label(r, "Cancel contract?", CapComSkins.warningText);
 					r = new Rect(ddRect.x + 40, ddRect.y + 30, 80, 30);
-					if (GUI.Button(r, "Confirm", CapComSkins.warningButton))
+                    float buttonWidth = 110;
+                    float buttonHeight = 30;
+                    float buttonX = ddRect.x + (ddRect.width - buttonWidth) / 2;
+                    float buttonY = ddRect.y + 30;
+
+                    r = new Rect(buttonX, buttonY, buttonWidth, buttonHeight);
 					{
 						cancelContract();
 						warnCancel = false;
@@ -1526,7 +1531,12 @@ namespace CapCom
 					Rect r = new Rect(ddRect.x + 10, ddRect.y + 5, 140, 30);
 					GUI.Label(r, "Decline contract?", CapComSkins.warningText);
 					r = new Rect(ddRect.x + 40, ddRect.y + 30, 80, 30);
-					if (GUI.Button(r, "Confirm", CapComSkins.warningButton))
+                    float buttonWidth = 110;
+                    float buttonHeight = 30;
+                    float buttonX = ddRect.x + (ddRect.width - buttonWidth) / 2;
+                    float buttonY = ddRect.y + 30;
+
+                    r = new Rect(buttonX, buttonY, buttonWidth, buttonHeight);
 					{
 						declineContract();
 						warnDecline = false;
