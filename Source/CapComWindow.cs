@@ -38,6 +38,8 @@ using UnityEngine;
 using ContractParser;
 using ProgressParser;
 
+using static GUIUtil;
+
 namespace CapCom
 {
 	public class CapComWindow : CC_MBW
@@ -50,9 +52,37 @@ namespace CapCom
 		private int selectedProgress;
 		private Agent progressAgency;
 
-		private string[] intervalProgressTitles = new string[4] { "Altitude", "Speed", "Distance", "Depth" };
+        private string[] intervalProgressTitles = new string[4];
 
-		private List<contractContainer> activeContracts = new List<contractContainer>();
+        private string lblBriefing;
+        private string lblOfferExpires;
+        private string lblMissionDeadline;
+        private string lblMissionDuration;
+		private string lblMissionAccepted;
+        private string lblMissionNotes;
+        private string lblObjectives;
+        private string lblRewards;
+        private string lblRecord;
+        private string lblContract;
+        private string lblAgent;
+		private string lblAdvance;
+		private string lblCompletion;
+		private string lblFailure;
+		private string lblDecline;
+		private string lblAgencyDescription;
+		private string lblAgencyMentality;
+        private string lblSortOptions;
+        private string lblCancelContract;
+		private string lblDeclineContract;
+        private string lblConfirm;
+		private string lblActiveContractsMax;
+		private string lblActiveContracts;
+
+        private string tabOffered;
+        private string tabActive;
+        private string tabCompleted;
+
+        private List<contractContainer> activeContracts = new List<contractContainer>();
 		private List<contractContainer> offeredContracts = new List<contractContainer>();
 		private List<contractContainer> completedContracts = new List<contractContainer>();
 		private List<contractContainer> currentContracts = new List<contractContainer>();
@@ -91,8 +121,8 @@ namespace CapCom
 		{
 			base.Awake();
 
-			WindowRect = new Rect(70, 100, 840, 600);
-			WindowCaption = "CapCom";
+            WindowRect = new Rect(70, 100, 840, 600);
+			WindowCaption = Localizer.Format("#CapCom_MainWindowCaption");
 			WindowOptions = new GUILayoutOption[3] { GUILayout.Width(840), GUILayout.Height(300), GUILayout.MaxHeight(Screen.height) };
 			WindowStyle = CapComSkins.newWindowStyle;
 			Visible = false;
@@ -101,7 +131,42 @@ namespace CapCom
 			ClampToScreenOffset = new RectOffset(-650, -650, -300, -300);
 			TooltipMouseOffset = new Vector2d(-10, -25);
 
-			currentList = 0;
+            intervalProgressTitles[0] = Localizer.Format("#CapCom_Progress_AltitudeRecords");
+            intervalProgressTitles[1] = Localizer.Format("#CapCom_Progress_SpeedRecords");
+            intervalProgressTitles[2] = Localizer.Format("#CapCom_Progress_DistanceRecords");
+            intervalProgressTitles[3] = Localizer.Format("#CapCom_Progress_DepthRecords");
+
+            lblBriefing = Localizer.Format("#autoLOC_266514"); //Briefing:
+            lblOfferExpires = Localizer.Format("#autoLOC_266526") + ":"; //Expires
+            lblMissionDeadline = Localizer.Format("#autoLOC_266530") + ":"; //Deadline
+            lblMissionDuration = Localizer.Format("#autoLOC_266534") + ":"; //Duration
+			lblMissionAccepted = Localizer.Format("#autoLOC_266539") + ":"; //Accepted
+            lblContract = Localizer.Format("#autoLOC_468078").Replace("<color=#DB8310>", "").Replace("</color>", "").Replace("\n", ""); //Contract:
+            lblObjectives = Localizer.Format("#autoLOC_266553"); //Objectives:
+            lblRewards = Localizer.Format("#autoLOC_266566"); //Rewards:
+            lblAdvance = Localizer.Format("#autoLOC_266649") + ":"; //Advance
+            lblCompletion = Localizer.Format("#autoLOC_266651") + ":"; //Completion
+            lblFailure = Localizer.Format("#autoLOC_266653") + ":"; //Failure
+            lblDecline = Localizer.Format("#autoLOC_266656") + ":"; //Decline
+
+            lblAgent = Localizer.Format("#autoLOC_468001").Replace("<color=#DB8310>", "").Replace("</color>", "").Replace("\n", ""); //Agent:
+            lblAgencyDescription = Localizer.Format("#autoLOC_264163").Replace("<color=#DB8310>", "").Replace("</color>", "").Replace("\n", ""); //Description:
+            lblAgencyMentality = Localizer.Format("#autoLOC_264172").Replace("<color=#DB8310>", "").Replace("</color>", "").Replace("\n", ""); //Mentality:
+            lblActiveContractsMax = Localizer.Format("#autoLOC_468173").Replace("<color=#DB8310>", "").Replace("</color>", ""); //Active Contracts: <<1>>\t[Max: <<2>>]
+            lblActiveContracts = Localizer.Format("#autoLOC_468177").Replace("<color=#DB8310>", "").Replace("</color>", ""); //Active Contracts: <<1>>
+
+            lblMissionNotes = Localizer.Format("#CapCom_MissionNotes");
+            lblRecord = Localizer.Format("#CapCom_Record");
+            lblSortOptions = Localizer.Format("#CapCom_SortOptions");
+			lblCancelContract = Localizer.Format("#CapCom_CancelContract"); //Cancel Contract?
+			lblDeclineContract = Localizer.Format("#CapCom_DeclineContract"); //Decline Contract?
+			lblConfirm = Localizer.Format("#CapCom_Confirm");
+
+            tabActive = Localizer.Format("#autoLOC_900336"); //Active
+            tabOffered = Localizer.Format("#autoLOC_900337"); //Offered
+            tabCompleted = Localizer.Format("#autoLOC_900703"); //Archives
+
+            currentList = 0;
 
 			progressAgency = getWorldsFirst();
 
@@ -124,8 +189,8 @@ namespace CapCom
 
 			WindowRect.x = CapCom.Settings.windowPosX;
 			WindowRect.y = CapCom.Settings.windowPosY;
-			WindowRect.yMax = WindowRect.y + CapCom.Settings.windowHeight;
-			TooltipsEnabled = CapCom.Settings.tooltipsEnabled;
+            WindowRect.height = CapCom.Settings.windowHeight;
+            TooltipsEnabled = CapCom.Settings.tooltipsEnabled;
 			Scale = CapCom.Settings.windowScale;
 
 			maxContracts = getMaxContracts();
@@ -135,9 +200,10 @@ namespace CapCom
 		{
 			base.OnDestroy();
 
-			CapCom.Settings.windowPosX = WindowRect.x;
+            CapCom.Settings.windowPosX = WindowRect.x;
 			CapCom.Settings.windowPosY = WindowRect.y;
-			CapCom.Settings.Save();
+            CapCom.Settings.windowHeight = WindowRect.height;
+            CapCom.Settings.Save();
 		}
 
 		private int getMaxContracts()
@@ -526,7 +592,7 @@ namespace CapCom
 		private void closeButton(int id)
 		{
 			Rect r = new Rect(WindowRect.width - 60, 1, 24, 24);
-			if (GUI.Button(r, new GUIContent(CapComSkins.settingsIcon, "Settings Menu"), CapComSkins.textureButton))
+			if (GUI.Button(r, new GUIContent(CapComSkins.settingsIcon, Localizer.Format("#CapCom_SettingsTooltip")), CapComSkins.textureButton))
 			{
 				if (settings == null)
 					settings = gameObject.AddComponent<CapComSettingsWindow>();
@@ -546,15 +612,15 @@ namespace CapCom
 		private void ccRefresh(int id)
 		{
 			Rect r = new Rect(590, 5, 90, 30);
-			
-			if (GUI.Button(r, new GUIContent("CC Refresh", "Refresh Contract Configurator Offers" + (timerRunning ? string.Format("\nTime Remaining: {0}s", (refreshTime - timer) / 60) : "")), CapComSkins.textureButton))
-			{
-				if (timerRunning && timer < refreshTime)
-					return;
 
-				ccRefresh();
-			}
-		}
+            if (GUI.Button(r, new GUIContent("CC Refresh", "Refresh Contract Configurator Offers" + (timerRunning ? string.Format("\nTime Remaining: {0}s", (refreshTime - timer) / 60) : "")), CapComSkins.textureButton))
+            {
+                if (timerRunning && timer < refreshTime)
+                    return;
+
+                ccRefresh();
+            }
+        }
 
 		private void ccRefresh()
 		{
@@ -607,32 +673,47 @@ namespace CapCom
 
 		private void menuBar(int id)
 		{
-			Rect r = new Rect(90, 0, 360, 20);
+			Rect r = new Rect(90, 0, 380, 20);
 
-			string s = "";
-			string c = "";
+            string labelText = "";
+            maxContracts = getMaxContracts();
 
-			maxContracts = getMaxContracts();
+            if (CapComReflection.CCLoaded)
+            {
+                r.x = 70;
+                var activeContracts = ContractSystem.Instance.Contracts
+                    .Where(a => a.ContractState == Contract.State.Active && !a.AutoAccept);
 
-			if (CapComReflection.CCLoaded)
-			{
-				r.x = 70;
-				var activeContracts = ContractSystem.Instance.Contracts.Where(a => a.ContractState == Contract.State.Active && !a.AutoAccept);
-				s = string.Format("[{0}/{1}/{2} Max ({3})]", CCOne, CCTwo, CCThree, maxContracts);
-				c = string.Format("{0}/{1}/{2}", activeContracts.Where(a => a.Prestige == Contract.ContractPrestige.Trivial).Count(), activeContracts.Where(a => a.Prestige == Contract.ContractPrestige.Significant).Count(), activeContracts.Where(a => a.Prestige == Contract.ContractPrestige.Exceptional).Count());
-			}
-			else
-			{
-				s = maxContracts < 1000000 ? string.Format("[{0} Max]", maxContracts) : "";
-				c = ContractSystem.Instance.GetActiveContractCount().ToString();
-			}
+                int trivial = activeContracts.Count(a => a.Prestige == Contract.ContractPrestige.Trivial);
+                int significant = activeContracts.Count(a => a.Prestige == Contract.ContractPrestige.Significant);
+                int exceptional = activeContracts.Count(a => a.Prestige == Contract.ContractPrestige.Exceptional);
 
-			GUI.Label(r, string.Format("{0} Active Contracts {1}", c, s), CapComSkins.headerText);
+                string counts = string.Format("{0}/{1}/{2}", trivial, significant, exceptional);
 
-			r = new Rect(18, 22, 48, 40);
+                labelText = Localizer.Format(lblActiveContractsMax, counts, maxContracts);
+            }
+            else
+            {
+                int activeCount = ContractSystem.Instance.GetActiveContractCount();
+
+                if (maxContracts < 1000000)
+                {
+                    labelText = Localizer.Format(lblActiveContractsMax, activeCount, maxContracts);
+                }
+                else
+                {
+                    labelText = Localizer.Format(lblActiveContracts, activeCount);
+                }
+            }
+
+            GUI.Label(r, labelText, CapComSkins.headerText);
+
+            r = new Rect(18, 22, 48, 40);
 			Rect t = new Rect(-5, 20, 66, 44);
 
-			if (GUI.Button(t, new GUIContent("", "Sort By Difficulty"), CapCom.Settings.sortMode == 0 ? CapComSkins.toggleOnButton : CapComSkins.toggleOffButton))
+            string sortByDifficultyTooltip = Localizer.Format("#CapCom_SortByDifficulty");
+
+            if (GUI.Button(t, new GUIContent("", sortByDifficultyTooltip), CapCom.Settings.sortMode == 0 ? CapComSkins.toggleOnButton : CapComSkins.toggleOffButton))
 			{
 				CapCom.Settings.sortMode = 0;
 				CapCom.Settings.Save();
@@ -646,7 +727,9 @@ namespace CapCom
 			t.x += 66;
 			t.width = 69;
 
-			if (GUI.Button(t, new GUIContent("", "Sort By Rewards"), CapCom.Settings.sortMode == 1 || CapCom.Settings.sortMode == 2 || CapCom.Settings.sortMode == 3 ? CapComSkins.toggleOnButton : CapComSkins.toggleOffButton))
+            string sortByRewardsTooltip = Localizer.Format("#CapCom_SortByRewards");
+
+            if (GUI.Button(t, new GUIContent("", sortByRewardsTooltip), CapCom.Settings.sortMode == 1 || CapCom.Settings.sortMode == 2 || CapCom.Settings.sortMode == 3 ? CapComSkins.toggleOnButton : CapComSkins.toggleOffButton))
 			{
 				dropdown = !dropdown;
 				sortMenu = !sortMenu;
@@ -701,7 +784,9 @@ namespace CapCom
 			t.x += 70;
 			t.width = 74;
 
-			if (GUI.Button(t, new GUIContent("", "Sort By Agency"), CapCom.Settings.sortMode == 4 ? CapComSkins.toggleOnButton : CapComSkins.toggleOffButton))
+            string sortByAgencyTooltip = Localizer.Format("#CapCom_SortByAgency");
+
+            if (GUI.Button(t, new GUIContent("", sortByAgencyTooltip), CapCom.Settings.sortMode == 4 ? CapComSkins.toggleOnButton : CapComSkins.toggleOffButton))
 			{
 				CapCom.Settings.sortMode = 4;
 				CapCom.Settings.Save();
@@ -718,7 +803,9 @@ namespace CapCom
 			t.x += 76;
 			t.width = 69;
 
-			if (GUI.Button(t, new GUIContent("", "Sort By Target Body"), CapCom.Settings.sortMode == 5 ? CapComSkins.toggleOnButton : CapComSkins.toggleOffButton))
+            string sortByTargetBodyTooltip = Localizer.Format("#CapCom_SortByTargetBody");
+
+            if (GUI.Button(t, new GUIContent("", sortByTargetBodyTooltip), CapCom.Settings.sortMode == 5 ? CapComSkins.toggleOnButton : CapComSkins.toggleOffButton))
 			{
 				CapCom.Settings.sortMode = 5;
 				CapCom.Settings.Save();
@@ -733,7 +820,9 @@ namespace CapCom
 			t.x += 69;
 			t.width = 56;
 
-			if (GUI.Button(t, new GUIContent("", "Sort By Time Remaining"), CapCom.Settings.sortMode == 6 ? CapComSkins.toggleOnButton : CapComSkins.toggleOffButton))
+            string sortByTimeRemainingTooltip = Localizer.Format("#CapCom_SortByTimeRemaining");
+
+            if (GUI.Button(t, new GUIContent("", sortByTimeRemainingTooltip), CapCom.Settings.sortMode == 6 ? CapComSkins.toggleOnButton : CapComSkins.toggleOffButton))
 			{
 				CapCom.Settings.sortMode = 6;
 				CapCom.Settings.Save();
@@ -747,7 +836,9 @@ namespace CapCom
 			r.width = 30;
 			r.height = 25;
 
-			if (GUI.Button(r, new GUIContent(CapCom.Settings.ascending ? CapComSkins.orderAsc : CapComSkins.orderDesc, "Ascending/Descending Order"), CapComSkins.textureButton))
+            string sortOrderTooltip = Localizer.Format("#CapCom_SortOrderTooltip");
+
+            if (GUI.Button(r, new GUIContent(CapCom.Settings.ascending ? CapComSkins.orderAsc : CapComSkins.orderDesc, sortOrderTooltip), CapComSkins.textureButton))
 			{
 				CapCom.Settings.ascending = !CapCom.Settings.ascending;
 				CapCom.Settings.Save();
@@ -757,28 +848,33 @@ namespace CapCom
 
 		private void contractTabs(int id)
 		{
-			GUILayout.BeginHorizontal();
+            string progressTooltip = Localizer.Format("#CapCom_Tab_ProgressTooltip");
+
+            GUILayout.BeginHorizontal();
 				if (dropdown)
 				{
-					GUILayout.Label("Offered", listStyle(0), GUILayout.Width(98), GUILayout.Height(22));
-					GUILayout.Label("Active", listStyle(1), GUILayout.Width(98), GUILayout.Height(22));
-					GUILayout.Label("Completed", listStyle(2), GUILayout.Width(98), GUILayout.Height(22));
+					GUILayout.Label(tabOffered, listStyle(0), GUILayout.Width(105), GUILayout.Height(32));
+					GUILayout.Label(tabActive, listStyle(1), GUILayout.Width(105), GUILayout.Height(32));
+					GUILayout.Label(tabCompleted, listStyle(2), GUILayout.Width(105), GUILayout.Height(32));
 
 					Rect r = GUILayoutUtility.GetLastRect();
 
 					GUILayout.Space(36);
 
 					r.x += r.width + 4;
-					r.y -= 4;
 					r.width = 32;
 					r.height = 32;
 
-					GUI.Label(r, currentList == 3 ? CapComSkins.progressIconOn : CapComSkins.progressIconOff, listStyle(3));
+					GUIContent content = new GUIContent(
+						currentList == 3 ? CapComSkins.progressIconOn : CapComSkins.progressIconOff,
+						progressTooltip
+					);
 
+					GUI.Label(r, content, listStyle(3));
 				}
 				else
 				{
-					if (GUILayout.Button("Offered", listStyle(0), GUILayout.Width(98), GUILayout.Height(22)))
+					if (GUILayout.Button(tabOffered, listStyle(0), GUILayout.Width(105), GUILayout.Height(32)))
 					{
 						if (currentList != 0)
 						{
@@ -789,7 +885,7 @@ namespace CapCom
 						}
 					}
 
-					if (GUILayout.Button("Active", listStyle(1), GUILayout.Width(98), GUILayout.Height(22)))
+					if (GUILayout.Button(tabActive, listStyle(1), GUILayout.Width(105), GUILayout.Height(32)))
 					{
 						if (currentList != 1)
 						{
@@ -800,7 +896,7 @@ namespace CapCom
 						}
 					}
 
-					if (GUILayout.Button("Completed", listStyle(2), GUILayout.Width(98), GUILayout.Height(22)))
+					if (GUILayout.Button(tabCompleted, listStyle(2), GUILayout.Width(105), GUILayout.Height(32)))
 					{
 						if (currentList != 2)
 						{
@@ -816,12 +912,13 @@ namespace CapCom
 					GUILayout.Space(36);
 
 					r.x += r.width + 4;
-					r.y -= 4;
 					r.width = 32;
 					r.height = 32;
 
-					if (GUI.Button(r, currentList == 3 ? CapComSkins.progressIconOn : CapComSkins.progressIconOff, listStyle(3)))
-					{
+                GUIContent content = new GUIContent(currentList == 3 ? CapComSkins.progressIconOn : CapComSkins.progressIconOff, progressTooltip);
+
+                if (GUI.Button(r, content, listStyle(3)))
+                {
 						if (currentList != 3)
 						{
 							currentList = 3;
@@ -834,7 +931,7 @@ namespace CapCom
 
 		private void contractList(int id)
 		{
-			cScroll = GUILayout.BeginScrollView(cScroll, false, true, GUILayout.Width(356));
+			cScroll = GUILayout.BeginScrollView(cScroll, false, true, GUILayout.Width(365));
 
 			if (currentList == 3)
 			{
@@ -850,22 +947,24 @@ namespace CapCom
 					if (p.Interval <= 1)
 						continue;
 
-					drawContractTitleBar(intervalProgressTitles[i] + " Records", selectedProgress == i, i, progressAgency.LogoScaled);
+					drawContractTitleBar(intervalProgressTitles[i], selectedProgress == i, i, progressAgency.LogoScaled);
 				}
 
 				if (progressParser.AnyStandard)
 				{
-					drawContractTitleBar("Standard Records", selectedProgress == 4, 4, progressAgency.LogoScaled);
+					drawContractTitleBar(Localizer.Format("#CapCom_Progress_StandardRecords"), selectedProgress == 4, 4, progressAgency.LogoScaled);
 				}
 
 				if (progressParser.AnyPOI)
 				{
-					drawContractTitleBar("Point Of Interest Records", selectedProgress == 5, 5, progressAgency.LogoScaled);
+					drawContractTitleBar(Localizer.Format("#CapCom_Progress_POIRecords"), selectedProgress == 5, 5, progressAgency.LogoScaled);
 				}
 
 				int b = bodyNodes.Count;
+				string bodyName;
+				string progressOnBodyTitle;
 
-				for (int i = 0; i < b; i++)
+                for (int i = 0; i < b; i++)
 				{
 					progressBodyCollection p = bodyNodes[i];
 
@@ -875,8 +974,11 @@ namespace CapCom
 					if (!p.IsReached)
 						continue;
 
-					drawContractTitleBar(p.Body.bodyName + " Records", selectedProgress == (i + 6), (i + 6), progressAgency.LogoScaled);
-				}
+					bodyName = Localizer.Format(p.Body.displayName.LocalizeBodyName());
+                    progressOnBodyTitle = string.Format(Localizer.Format("#CapCom_Progress_BodyRecords", bodyName));
+
+                    drawContractTitleBar(progressOnBodyTitle, selectedProgress == (i + 6), (i + 6), progressAgency.LogoScaled);
+                }
 			}
 			else
 			{
@@ -899,11 +1001,11 @@ namespace CapCom
 			GUILayout.Space(75);
 			if (dropdown)
 			{
-				GUILayout.Label(title, selected ? CapComSkins.titleButtonActive : CapComSkins.titleButton, GUILayout.Width(260), GUILayout.Height(46));
+				GUILayout.Label(title, selected ? CapComSkins.titleButtonActive : CapComSkins.titleButton, GUILayout.Width(270), GUILayout.Height(46));
 			}
 			else
 			{
-				if (GUILayout.Button(title, selected ? CapComSkins.titleButtonActive : CapComSkins.titleButton, GUILayout.Width(260), GUILayout.Height(46)))
+				if (GUILayout.Button(title, selected ? CapComSkins.titleButtonActive : CapComSkins.titleButton, GUILayout.Width(270), GUILayout.Height(46)))
 				{
 					if (contract)
 					{
@@ -948,7 +1050,8 @@ namespace CapCom
 			r.width = 11;
 			r.height = 40;
 			r.x += 307;
-			GUI.DrawTexture(r, contractPrestigeIcon(prestige));
+            if (currentList != 3)
+                GUI.DrawTexture(r, contractPrestigeIcon(prestige));
 		}
 
 		private void currentContractControls(int id)
@@ -973,7 +1076,9 @@ namespace CapCom
 				else
 					active = !CapCom.Settings.activeLimit || ContractSystem.Instance.GetActiveContractCount() < maxContracts;
 
-				if (GUI.Button(r, new GUIContent("", "Accept"), active ? CapComSkins.acceptButton : CapComSkins.acceptButtonGreyed))
+				string acceptTooltip = Localizer.Format("#autoLOC_900693"); //Accept Contract
+
+                if (GUI.Button(r, new GUIContent("", acceptTooltip), active ? CapComSkins.acceptButton : CapComSkins.acceptButtonGreyed))
 				{
 					if (active)
 						acceptContract();
@@ -981,7 +1086,9 @@ namespace CapCom
 
 				r.y += 65;
 
-				if (GUI.Button(r, new GUIContent("", "Decline"), CapCom.Settings.forceDecline || selectedContracts.Any(c => c.CanBeDeclined) ? CapComSkins.declineButton : CapComSkins.declineButtonGreyed))
+				string declineTooltip = Localizer.Format("#autoLOC_900700"); //Decline Contract
+
+                if (GUI.Button(r, new GUIContent("", declineTooltip), CapCom.Settings.forceDecline || selectedContracts.Any(c => c.CanBeDeclined) ? CapComSkins.declineButton : CapComSkins.declineButtonGreyed))
 				{
 					if (CapCom.Settings.forceDecline || selectedContracts.Any(c => c.CanBeDeclined))
 					{
@@ -999,7 +1106,9 @@ namespace CapCom
 			{
 				Rect r = new Rect(WindowRect.width - 60, 100, 44, 44);
 
-				if (GUI.Button(r, new GUIContent("", "Cancel"), CapCom.Settings.forceCancel || selectedContracts.Any(c => c.CanBeCancelled) ? CapComSkins.cancelButton : CapComSkins.cancelButtonGreyed))
+				string cancelTooltip = Localizer.Format("#autoLOC_7001222"); //Cancel Contract
+
+                if (GUI.Button(r, new GUIContent("", cancelTooltip), CapCom.Settings.forceCancel || selectedContracts.Any(c => c.CanBeCancelled) ? CapComSkins.cancelButton : CapComSkins.cancelButtonGreyed))
 				{
 					if (CapCom.Settings.forceCancel || selectedContracts.Any(c => c.CanBeCancelled))
 					{
@@ -1017,7 +1126,7 @@ namespace CapCom
 
 		private void currentContractHeader(int id)
 		{
-			if (currentContract == null && currentList != 3)
+            if (currentContract == null && currentList != 3)
 				return;
 
 			Agent a = currentList == 3 ? progressAgency : currentContract.RootAgent;
@@ -1063,30 +1172,34 @@ namespace CapCom
 				GUILayout.Space(180);
 				GUILayout.BeginVertical();
 					GUILayout.Space(-16);
-					GUILayout.Label(currentList == 3 ? "Record" : "Contract:", CapComSkins.headerText, GUILayout.Width(80));
+					GUILayout.Label(currentList == 3 ? lblRecord : lblContract, CapComSkins.headerText, GUILayout.Width(80));
 					r = GUILayoutUtility.GetLastRect();
 					r.y -= 4;
 					r.x += 100;
 					r.width = 60;
 					r.height = 16;
-					GUI.DrawTexture(r, contractPrestigeIcon(currentContract.Root.Prestige, false));
+					if (currentList != 3) // Only show prestige icon for contracts not records
+						GUI.DrawTexture(r, contractPrestigeIcon(currentContract.Root.Prestige, false));
 					GUILayout.Space(-8);
 					GUILayout.Label(title, CapComSkins.titleText, GUILayout.Width(260));
 					GUILayout.Space(-6);
-					GUILayout.Label("Agent:", CapComSkins.headerText, GUILayout.Width(80));
+					GUILayout.Label(lblAgent, CapComSkins.headerText, GUILayout.Width(80));
 					GUILayout.Space(-8);
-					GUILayout.Label(a.Name, CapComSkins.titleText, GUILayout.Width(260));
-					GUILayout.Space(-6);
-					GUILayout.Label("Total Rewards:", CapComSkins.headerText, GUILayout.Width(260));
-					GUILayout.Space(-6);
-					sizedContent(currentContract.TotalReward.ToString("N0"), currentContract.TotalSciReward.ToString("N0"), currentContract.TotalRepReward.ToString("N0"), TransactionReasons.ContractReward);
+			        GUILayout.Label(Localizer.Format(a.Title), CapComSkins.titleText, GUILayout.Width(260));
+					if (currentList != 3) // Only show rewards for contracts not records
+					{
+						GUILayout.Space(-6);
+						GUILayout.Label(lblRewards, CapComSkins.headerText, GUILayout.Width(260));
+						GUILayout.Space(-6);
+						sizedContent(currentContract.TotalReward.ToString("N0"), currentContract.TotalSciReward.ToString("N0"), currentContract.TotalRepReward.ToString("N0"), TransactionReasons.ContractReward);
+					}
 				GUILayout.EndVertical();
 			GUILayout.EndHorizontal();
 		}
 
 		private void currentProgressRecord(int id)
 		{
-			GUILayout.Space(10);
+			GUILayout.Space(20);
 
 			infoScroll = GUILayout.BeginScrollView(infoScroll, GUILayout.Width(500));
 
@@ -1115,52 +1228,79 @@ namespace CapCom
 			if (currentContract == null)
 				return;
 
-			GUILayout.Space(10);
+            string prestigeText = "";
+            switch (currentContract.Root.Prestige)
+            {
+                case Contract.ContractPrestige.Trivial:
+                    prestigeText = Localizer.Format("#autoLOC_900387"); // Trivial
+                    break;
+                case Contract.ContractPrestige.Significant:
+                    prestigeText = Localizer.Format("#autoLOC_900388"); // Significant
+                    break;
+                case Contract.ContractPrestige.Exceptional:
+                    prestigeText = Localizer.Format("#autoLOC_900390"); // Exceptional
+                    break;
+            }
+
+            GUILayout.Space(10);
 
 			infoScroll = GUILayout.BeginScrollView(infoScroll, GUILayout.Width(500));
 
-			GUILayout.Label("Briefing:", CapComSkins.headerText, GUILayout.Width(80));
+            GUILayout.Label(lblBriefing, CapComSkins.headerText, GUILayout.Width(80));
 
-			if (!CapCom.Settings.hideBriefing)
+            if (!CapCom.Settings.hideBriefing)
 			{
 				GUILayout.Label(currentContract.Briefing, CapComSkins.briefingText);
 			}
 
 			GUILayout.Label(currentContract.Root.Synopsys, CapComSkins.synopsisText);
 
-			if (currentContract.Root.ContractState == Contract.State.Offered)
+            GUILayout.BeginVertical();
+            if (currentContract.Root.ContractState == Contract.State.Offered)
 			{
+                // Offer Expires
+                GUILayout.BeginHorizontal();
+				    GUILayout.Label(lblOfferExpires, CapComSkins.headerText, GUILayout.ExpandWidth(false));
+					GUILayout.Label(KSPUtil.PrintDateDeltaCompact((int)(currentContract.Root.DateExpire - Planetarium.fetch.time), true, true), CapComSkins.timerText);
+				GUILayout.EndHorizontal();
+
+				// Mission Deadline or Duration
 				GUILayout.BeginHorizontal();
-					GUILayout.Label("Offer Expires: ", CapComSkins.headerText, GUILayout.Width(85));
-					GUILayout.Label(KSPUtil.PrintDateDeltaCompact((int)(currentContract.Root.DateExpire - Planetarium.fetch.time), true, true), CapComSkins.timerText, GUILayout.Width(100));
-					if (currentContract.Root.DateDeadline != 0)
+                if (currentContract.Root.DateDeadline != 0)
 					{
-						GUILayout.Label("Mission Deadline: ", CapComSkins.headerText, GUILayout.Width(115));
-						GUILayout.Label(KSPUtil.PrintDateDeltaCompact((int)(currentContract.Root.DateDeadline - Planetarium.fetch.time), true, true), CapComSkins.timerText, GUILayout.Width(140));
+						GUILayout.Label(lblMissionDeadline, CapComSkins.headerText, GUILayout.ExpandWidth(false));
+						GUILayout.Label(KSPUtil.PrintDateDeltaCompact((int)(currentContract.Root.DateDeadline - Planetarium.fetch.time), true, true), CapComSkins.timerText);
 					}
 					else if (currentContract.Root.TimeDeadline != 0)
 					{
-						GUILayout.Label("Mission Duration: ", CapComSkins.headerText, GUILayout.Width(110));
-						GUILayout.Label(KSPUtil.PrintDateDeltaCompact((int)currentContract.Root.TimeDeadline, true, true),	CapComSkins.timerText, GUILayout.Width(140));
+						GUILayout.Label(lblMissionDuration, CapComSkins.headerText, GUILayout.ExpandWidth(false));
+						GUILayout.Label(KSPUtil.PrintDateDeltaCompact((int)currentContract.Root.TimeDeadline, true, true),	CapComSkins.timerText);
 					}
 				GUILayout.EndHorizontal();
 			}
-			else if (currentContract.Root.ContractState == Contract.State.Active)
+            // Mission Duration
+            else if (currentContract.Root.ContractState == Contract.State.Active)
 			{
-				GUILayout.BeginHorizontal();
+                GUILayout.BeginHorizontal();
+                GUILayout.Label(lblMissionAccepted, CapComSkins.headerText, GUILayout.ExpandWidth(false));
+                GUILayout.Label(KSPUtil.PrintDateCompact((int)currentContract.Root.DateAccepted, true, true), CapComSkins.timerText);
+                GUILayout.EndHorizontal();
+
+                GUILayout.BeginHorizontal();
 					if (currentContract.Root.DateDeadline != 0)
 					{
-						GUILayout.Label("Mission Deadline: ", CapComSkins.headerText, GUILayout.Width(115));
-						GUILayout.Label(KSPUtil.PrintDateDeltaCompact((int)(currentContract.Root.DateDeadline - Planetarium.fetch.time),	true, true), CapComSkins.timerText, GUILayout.Width(150));
+						GUILayout.Label(lblMissionDeadline, CapComSkins.headerText, GUILayout.ExpandWidth(false));
+						GUILayout.Label(KSPUtil.PrintDateDeltaCompact((int)(currentContract.Root.DateDeadline - Planetarium.fetch.time), true, true), CapComSkins.timerText);
 					}
 				GUILayout.EndHorizontal();
 			}
+            GUILayout.EndVertical();
 
-			if (!string.IsNullOrEmpty(currentContract.Notes))
+            if (!string.IsNullOrEmpty(currentContract.Notes))
 			{
-				GUILayout.Label("Mission Notes: ", CapComSkins.headerText, GUILayout.Width(100));
+                GUILayout.Label(lblMissionNotes, CapComSkins.headerText, GUILayout.Width(100));
 
-				if (CapCom.Settings.hideNotes)
+                if (CapCom.Settings.hideNotes)
 				{
 					Rect r = GUILayoutUtility.GetLastRect();
 					r.x += 100;
@@ -1177,9 +1317,9 @@ namespace CapCom
 
 			if (currentContract.ParameterCount > 0)
 			{
-				GUILayout.Label("Objectives: ", CapComSkins.headerText, GUILayout.Width(100));
+                GUILayout.Label(lblObjectives, CapComSkins.headerText, GUILayout.Width(100));
 
-				for (int i = 0; i < currentContract.ParameterCount; i++)
+                for (int i = 0; i < currentContract.ParameterCount; i++)
 				{
 					parameterContainer cp = currentContract.getParameter(i);
 					if (cp == null)
@@ -1194,9 +1334,9 @@ namespace CapCom
 				}
 			}
 
-			GUILayout.Label("Rewards: ", CapComSkins.headerText, GUILayout.Width(80));
+            GUILayout.Label(lblRewards, CapComSkins.headerText, GUILayout.Width(80));
 
-			sizedContent(currentContract.FundsAdvString, "", "", TransactionReasons.ContractAdvance);
+            sizedContent(currentContract.FundsAdvString, "", "", TransactionReasons.ContractAdvance);
 
 			sizedContent(currentContract.FundsRewString, currentContract.SciRewString, currentContract.RepRewString, TransactionReasons.ContractReward);
 
@@ -1218,7 +1358,7 @@ namespace CapCom
 			if (interval.Interval <= 1)
 				return;
 
-			GUILayout.Label(progressTitle(selectedProgress) + " Records:", CapComSkins.headerText, GUILayout.Width(200));
+			GUILayout.Label(progressTitle(selectedProgress), CapComSkins.headerText, GUILayout.Width(200));
 
 			for (int j = 1; j < interval.Interval; j++)
 			{
@@ -1228,7 +1368,7 @@ namespace CapCom
 
 		private void drawStandardNodes()
 		{
-			GUILayout.Label(progressTitle(selectedProgress) + " Records:", CapComSkins.headerText, GUILayout.Width(200));
+			GUILayout.Label(progressTitle(selectedProgress), CapComSkins.headerText, GUILayout.Width(200));
 
 			for (int i = 0; i < standardNodes.Count; i++)
 			{
@@ -1246,7 +1386,7 @@ namespace CapCom
 
 		private void drawPOINodes()
 		{
-			GUILayout.Label(progressTitle(selectedProgress) + " Records:", CapComSkins.headerText, GUILayout.Width(200));
+			GUILayout.Label(progressTitle(selectedProgress), CapComSkins.headerText, GUILayout.Width(200));
 
 			for (int i = 0; i < POInodes.Count; i++)
 			{
@@ -1272,7 +1412,7 @@ namespace CapCom
 			if (!p.IsReached)
 				return;
 
-			GUILayout.Label(p.Body.bodyName + " Records:", CapComSkins.headerText, GUILayout.Width(200));
+			GUILayout.Label(p.Body.displayName.LocalizeBodyName(), CapComSkins.headerText, GUILayout.Width(200));
 
 			int l = bodySubNodes[i].Count;
 
@@ -1294,9 +1434,7 @@ namespace CapCom
 		{
 			GUILayout.Label(Localizer.Format(p.Descriptor, p.getRecord(index)), CapComSkins.parameterText);
 
-			GUILayout.Label("Rewards: ", CapComSkins.headerText, GUILayout.Width(80));
-
-			sizedContent(p.getFundsString(index), p.getScienceString(index), p.getRepString(index), TransactionReasons.ContractReward);
+			sizedContent(lblRewards, p.getScienceString(index), p.getRepString(index), TransactionReasons.ContractReward);
 		}
 
 		private void drawStandardRecords(progressStandard p, string s = "")
@@ -1309,9 +1447,7 @@ namespace CapCom
 				GUILayout.Label(Localizer.Format(p.Note, p.NoteReference, p.KSPDateString), CapComSkins.noteText);
 			}
 
-			GUILayout.Label("Rewards: ", CapComSkins.headerText, GUILayout.Width(80));
-
-			sizedContent(p.FundsRewardString, p.SciRewardString, p.RepRewardString, TransactionReasons.ContractReward);
+			sizedContent(lblRewards, p.SciRewardString, p.RepRewardString, TransactionReasons.ContractReward);
 		}
 
 		private void drawParameter(parameterContainer cp)
@@ -1390,18 +1526,18 @@ namespace CapCom
 
 			infoScroll = GUILayout.BeginScrollView(infoScroll, GUILayout.Width(500));
 
-			GUILayout.Label("Agency Description:", CapComSkins.headerText);
-			GUILayout.Label(currentContract.RootAgent.Description, CapComSkins.briefingText);
+            GUILayout.Label(lblAgencyDescription, CapComSkins.headerText);
+            GUILayout.Label(currentContract.RootAgent.Description, CapComSkins.briefingText);
 
-			if (currentContract.RootAgent.Mentality.Count > 0)
+            if (currentContract.RootAgent.Mentality.Count > 0)
 			{
-				GUILayout.Label("Agency Mentalities:", CapComSkins.headerText);
+				GUILayout.Label(lblAgencyMentality, CapComSkins.headerText);
 				foreach (AgentMentality m in currentContract.RootAgent.Mentality)
 				{
-					GUILayout.Label(m.GetType().Name + ":", CapComSkins.synopsisText);
 					if (string.IsNullOrEmpty(m.Description))
 						continue;
-					GUILayout.BeginHorizontal();
+                    GUILayout.Label(Localizer.Format(m.DisplayName), CapComSkins.synopsisText);
+                    GUILayout.BeginHorizontal();
 						GUILayout.Space(20);
 						GUILayout.Label(m.Description, CapComSkins.briefingText);
 					GUILayout.EndHorizontal();
@@ -1410,7 +1546,7 @@ namespace CapCom
 
 			if (agentOfferedContracts.Count > 0)
 			{
-				GUILayout.Label("Currently Offered Contracts:", CapComSkins.headerText);
+				GUILayout.Label(Localizer.Format("#CapCom_CurrentlyOffered"), CapComSkins.headerText);
 				foreach (contractContainer c in agentOfferedContracts)
 				{
 					GUILayout.BeginHorizontal();
@@ -1422,7 +1558,7 @@ namespace CapCom
 
 			if (agentActiveContracts.Count > 0)
 			{
-				GUILayout.Label("Currently Active Contracts:", CapComSkins.headerText);
+				GUILayout.Label(Localizer.Format("#CapCom_CurrentlyActive"), CapComSkins.headerText);
 				foreach (contractContainer c in agentActiveContracts)
 				{
 					GUILayout.BeginHorizontal();
@@ -1485,11 +1621,11 @@ namespace CapCom
 			{
 				if (sortMenu)
 				{
-					ddRect = new Rect(88, 68, 106, 100);
+					ddRect = new Rect(88, 68, 156, 100);
 					GUI.Box(ddRect, "");
-					Rect r = new Rect(ddRect.x + 5, ddRect.y + 5, 100, 20);
-					GUI.Label(r, "Sort Options:", CapComSkins.titleText);
-					for (int i = 1; i < 4; i++)
+					Rect r = new Rect(ddRect.x + 5, ddRect.y + 5, 150, 20);
+                    GUI.Label(r, lblSortOptions, CapComSkins.titleText);
+                    for (int i = 1; i < 4; i++)
 					{
 						r.y += 22;
 						if (GUI.Button(r, sortName(i), CapComSkins.menuButton))
@@ -1509,9 +1645,16 @@ namespace CapCom
 					ddRect = new Rect(WindowRect.width - 230, 95, 160, 70);
 					GUI.Box(ddRect, "");
 					Rect r = new Rect(ddRect.x + 10, ddRect.y + 5, 140, 30);
-					GUI.Label(r, "Cancel contract?", CapComSkins.warningText);
-					r = new Rect(ddRect.x + 40, ddRect.y + 30, 80, 30);
-					if (GUI.Button(r, "Confirm", CapComSkins.warningButton))
+					GUI.Label(r, lblCancelContract, CapComSkins.warningText);
+
+                    float buttonWidth = 110;
+                    float buttonHeight = 30;
+                    float buttonX = ddRect.x + (ddRect.width - buttonWidth) / 2;
+                    float buttonY = ddRect.y + 30;
+
+                    r = new Rect(buttonX, buttonY, buttonWidth, buttonHeight);
+
+                    if (GUI.Button(r, lblConfirm, CapComSkins.warningButton))
 					{
 						cancelContract();
 						warnCancel = false;
@@ -1523,9 +1666,16 @@ namespace CapCom
 					ddRect = new Rect(WindowRect.width - 230, 95, 160, 70);
 					GUI.Box(ddRect, "");
 					Rect r = new Rect(ddRect.x + 10, ddRect.y + 5, 140, 30);
-					GUI.Label(r, "Decline contract?", CapComSkins.warningText);
-					r = new Rect(ddRect.x + 40, ddRect.y + 30, 80, 30);
-					if (GUI.Button(r, "Confirm", CapComSkins.warningButton))
+					GUI.Label(r, lblDeclineContract, CapComSkins.warningText);
+
+                    float buttonWidth = 110;
+                    float buttonHeight = 30;
+                    float buttonX = ddRect.x + (ddRect.width - buttonWidth) / 2;
+                    float buttonY = ddRect.y + 30;
+
+                    r = new Rect(buttonX, buttonY, buttonWidth, buttonHeight);
+
+                    if (GUI.Button(r, lblConfirm, CapComSkins.warningButton))
 					{
 						declineContract();
 						warnDecline = false;
@@ -1749,43 +1899,41 @@ namespace CapCom
 			}
 		}
 
-		private void rewardLabel(TransactionReasons t, ref Rect r)
-		{
-			float right = 0;
-			switch (t)
-			{
-				case TransactionReasons.ContractAdvance:
-					{
-						GUILayout.Label("Advance: ", CapComSkins.advance, GUILayout.Width(80));
-						right = 62;
-						break;
-					}
-				case TransactionReasons.ContractPenalty:
-					{
-						GUILayout.Label("Failure: ", CapComSkins.failure, GUILayout.Width(80));
-						right = 50;
-						break;
-					}
-				case TransactionReasons.ContractReward:
-					{
-						GUILayout.Label("Completion: ", CapComSkins.completion, GUILayout.Width(80));
-						right = 76;
-						break;
-					}
-				case TransactionReasons.ContractDecline:
-					{
-						GUILayout.Label("Decline: ", CapComSkins.failure, GUILayout.Width(80));
-						right = 50;
-						break;
-					}
-				default:
-					return;
-			}
-			r = GUILayoutUtility.GetLastRect();
-			r.x += right;
-		}
+        private void rewardLabel(TransactionReasons t, ref Rect r)
+        {
+            string labelText;
+            GUIStyle labelStyle;
 
-		private GUIStyle listStyle(int i)
+            switch (t)
+            {
+                case TransactionReasons.ContractAdvance:
+                    labelText = lblAdvance;
+                    labelStyle = CapComSkins.advance;
+                    break;
+                case TransactionReasons.ContractPenalty:
+                    labelText = lblFailure;
+                    labelStyle = CapComSkins.failure;
+                    break;
+                case TransactionReasons.ContractReward:
+                    labelText = lblCompletion;
+                    labelStyle = CapComSkins.completion;
+                    break;
+                case TransactionReasons.ContractDecline:
+                    labelText = lblDecline;
+                    labelStyle = CapComSkins.failure;
+                    break;
+                default:
+                    return;
+            }
+
+            GUILayout.Label(labelText, labelStyle);
+
+            Vector2 size = labelStyle.CalcSize(new GUIContent(labelText));
+            r = GUILayoutUtility.GetLastRect();
+            r.x += size.x;
+        }
+
+        private GUIStyle listStyle(int i)
 		{
 			return i == currentList ? CapComSkins.tabButton : CapComSkins.tabButtonInactive;
 		}
@@ -1846,26 +1994,27 @@ namespace CapCom
 		{
 			switch (i)
 			{
-				case 0:
-					return "Highest Altitude";
-				case 1:
-					return "Greatest Velocity";
-				case 2:
-					return "Greatest Distance";
-				case 3:
-					return "Greatest Depth";
-				case 4:
-					return "Standard Records";
-				case 5:
-					return "Points Of Interest";
-				default:
+                case 0:
+					return Localizer.Format("#CapCom_Progress_AltitudeRecords");
+                case 1:
+					return Localizer.Format("#CapCom_Progress_SpeedRecords");
+                case 2:
+					return Localizer.Format("#CapCom_Progress_DistanceRecords");
+                case 3:
+					return Localizer.Format("#CapCom_Progress_DepthRecords");
+                case 4:
+					return Localizer.Format("#CapCom_Progress_StandardRecords");
+                case 5:
+					return Localizer.Format("#CapCom_Progress_POIRecords");
+                default:
 					progressBodyCollection p = bodyNodes[i - 6];
 
 					if (p == null)
 						return "";
+                    string bodyName = p.Body.displayName.LocalizeBodyName();
+					return string.Format(Localizer.Format("#CapCom_Progress_BodyRecords", bodyName));
 
-					return p.Body.displayName.LocalizeBodyName() + " Progress";
-			}
+            }
 		}
 
 		private string sortName(int i)
@@ -1873,20 +2022,20 @@ namespace CapCom
 			switch (i)
 			{
 				case 0:
-					return "Difficulty";
-				case 1:
-					return "Funds";
-				case 2:
-					return "Science";
-				case 3:
-					return "Reputation";
-				case 4:
-					return "Agency";
-				case 5:
-					return "Target Body";
-				case 6:
-					return "Time";
-				default:
+					return Localizer.Format("#autoLOC_900332"); //Difficulty
+                case 1:
+					return Localizer.Format("#autoLOC_7001031"); //Funds
+                case 2:
+					return Localizer.Format("#autoLOC_7001032"); //Science
+                case 3:
+					return Localizer.Format("#autoLOC_7001033"); //Reputation
+                case 4:
+					return Localizer.Format("#CapCom_Agent"); //Agent
+                case 5:
+					return Localizer.Format("#autoLOC_7003308"); //Object
+                case 6:
+					return Localizer.Format("#autoLOC_8000081"); //Time
+                default:
 					return "";
 			}
 		}

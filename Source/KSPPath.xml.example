@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+	<!-- Copy this file, rename it to "KSPPath.xml", 
+	     and update the path to your local KSP installation folder. 
+	     After editing, restart Visual Studio or reload the solution 
+	     so that the references are updated. -->
+	<PropertyGroup>
+		<KSPPath>F:\ksp</KSPPath>
+	</PropertyGroup>
+</Project>
