@@ -480,7 +480,7 @@ namespace CapCom
 			tabButton.fontStyle = FontStyle.Bold;
 			tabButton.normal.textColor = XKCDColors.BrightSkyBlue;
             tabButton.hover.textColor = XKCDColors.SkyBlue;
-			tabButton.padding = new RectOffset(2, 2, 2, 2);
+            tabButton.padding = new RectOffset(2, 2, 2, 2);
 
 			tabButtonInactive = new GUIStyle(tabButton);
 			tabButtonInactive.fontSize = 12 + fontSize;

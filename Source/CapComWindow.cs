@@ -124,7 +124,7 @@ namespace CapCom
 
 			WindowRect.x = CapCom.Settings.windowPosX;
 			WindowRect.y = CapCom.Settings.windowPosY;
-			WindowRect.yMax = WindowRect.y + CapCom.Settings.windowHeight;
+            WindowRect.height = CapCom.Settings.windowHeight;
 			TooltipsEnabled = CapCom.Settings.tooltipsEnabled;
 			Scale = CapCom.Settings.windowScale;
 
@@ -137,6 +137,7 @@ namespace CapCom
 
 			CapCom.Settings.windowPosX = WindowRect.x;
 			CapCom.Settings.windowPosY = WindowRect.y;
+            CapCom.Settings.windowHeight = WindowRect.height;
 			CapCom.Settings.Save();
 		}
 
