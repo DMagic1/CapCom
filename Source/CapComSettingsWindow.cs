@@ -458,9 +458,15 @@ namespace CapCom
 				r.y += 30;
 				GUI.Label(r, reassigning(), CapComSkins.reassignCurrentText);
 				r.y += 30;
-				r.x += 20;
-				r.width = 80;
-				if (GUI.Button(r, "Accept", CapComSkins.warningButton))
+                float btnWidth = 100f;
+                float btnHeight = 25f;
+                float spacing = 40f;
+                float totalWidth = btnWidth * 2 + spacing;
+
+                float startX = ddRect.x + (ddRect.width - totalWidth) / 2;
+                float btnY = r.y + 40;
+
+                Rect btnRect = new Rect(startX, btnY, btnWidth, btnHeight);
 				{
 					dropdown = false;
 					return;
